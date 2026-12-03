@@ -6,6 +6,27 @@ Se actualiza en cada deploy/build junto con el relanzamiento del gateway.
 
 ---
 
+## 0.13.6 — 2026-12-03
+
+### Changed
+- **El tablero ocupa toda la ventana**: ya no se dibuja como una tarjeta con borde y sombra
+  dentro de la ventana (T212).
+- **Bandeja: casilla «Iniciar con Windows»**, por cuenta. Las actualizaciones automáticas
+  respetan la casilla apagada (T212).
+
+### Fixed
+- **Una cuenta nueva sin WhatsApp vinculado ya no arranca con Windows**: solo entra al inicio
+  cuando se vincula, y las que quedaron sin vincular se quitan solas (T212).
+- **El tablero ya no muestra «desconectado» mientras carga**: dice «Cargando…» hasta tener
+  el estado real, y «sin respuesta de Piumy» si el servidor no contesta. El código QR solo
+  aparece cuando WhatsApp está desconectado de verdad (T213).
+
+### Notes
+- Cada versión trae además `Piumy-Setup.exe`, copia idéntica del instalador, para que
+  piumy.app descargue directo la última versión (T214).
+
+---
+
 ## 0.13.5 — 2026-11-27
 
 ### Fixed
