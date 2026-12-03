@@ -156,6 +156,9 @@ type Adapter struct {
 	// ONLY through a.cli(); the field is named clientPtr so the compiler
 	// catches any site that still expects the old fixed field.
 	clientPtr atomic.Pointer[wmeow.Client]
+	// T212 (ct-2026-12-03-1138): the tray polls while whatsmeow can
+	// change Store.ID on its own goroutines.
+	paired    atomic.Bool
 	container *sqlstore.Container
 	// dbPath is whatsmeow's OWN session DB (cfg.DBPath) — the file that
 	// holds the pairing. Kept so SessionSnapshot can copy it on demand;
@@ -359,6 +362,9 @@ func (a *Adapter) cli() *wmeow.Client {
 // resetDeletedDevice (T187); tests use it to wire a hand-built Adapter.
 func (a *Adapter) setClient(c *wmeow.Client) {
 	a.clientPtr.Store(c)
+	// T212: a swapped-in client (resetDeletedDevice) carries a fresh,
+	// unpaired store — paired follows the client, not the last event.
+	a.paired.Store(c != nil && c.Store != nil && c.Store.ID != nil)
 }
 
 // newWAClient builds a whatsmeow client with THIS adapter's full
@@ -738,6 +744,7 @@ func (a *Adapter) Logout(ctx context.Context) error {
 	if err := a.cli().Logout(ctx); err != nil {
 		return err
 	}
+	a.paired.Store(false)
 	// Fix 1 salvedad (ct-2026-07-23-0047fixes-ux-del-boton-desconectar, el
 	// boss probó el flujo): a CODE-initiated Logout emits NO whatsmeow event
 	// at all — both Logout and the Disconnect() it calls internally say so
@@ -877,12 +884,10 @@ func (a *Adapter) Connected() bool {
 	return a.cli().IsConnected()
 }
 
-// Paired reports whether a WhatsApp account is linked to this session store
-// (Store.ID set) — NOT whether the socket is up right now, which Connected
-// answers. Read at boot (S4, ct-2026-09-23-1908) to tell a brand-new account
-// that still needs its QR apart from a linked one that is merely reconnecting.
+// Paired reports whether this session is linked, independently of whether
+// the socket is up. The tray reads it at boot and while the process runs.
 func (a *Adapter) Paired() bool {
-	return a.cli().Store.ID != nil
+	return a.paired.Load()
 }
 
 // Inbound streams messages the event handler maps from whatsmeow events.

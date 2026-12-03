@@ -8680,6 +8680,9 @@ Cada negativa es **código**, nunca un aviso ni una skill.
   updateIdle`: 0 mensajes pendientes, 0 en el outbox, ningún despacho en
   vuelo; `nil` = ocupado) y `Stop` (el cierre ordenado, justo después de lanzar
   el instalador).
+- **T212 (ct-2026-12-03-1138)** — el `.cmd` de Windows agrega
+  `/MERGETASKS="!startupicon"` si falta `Piumy.lnk` en la carpeta Inicio al
+  generarlo. Así Inno respeta el autoarranque desactivado desde la bandeja.
 - **La cadena de verificación** (`release.go`): `GET releases/latest` del repo
   FIJO (`clevercat64/Piumy`, una constante), sin credenciales → tag `x.y.z`
   estricto y SOLO si es MAYOR → baja `SHA256SUMS` y `SHA256SUMS.sig` (≤ 64 KiB)
@@ -9079,6 +9082,10 @@ ANTES de escribir el código que lo usa.
 ---
 
 ## restapi — `internal/restapi`
+
+- **Tablero de borde a borde (T212, ct-2026-12-03-1138)** —
+  `internal/dashboard/web/style.css` extiende `.app` a toda la ventana,
+  también sin vincular. La navegación pasa arriba en ventanas angostas.
 
 Rol: el nudge SSE (`GET /api/events`, F4b) + los endpoints privilegiados de
 DB-admin/draft-approval (F4c) + el seam de tokens (F4d) — admin directo
@@ -11596,6 +11603,29 @@ es un paso aparte, conjunto con el boss (no en `main.go`).
       `Piumy (cuenta-N).lnk` en Inicio (`startupFolder()` = `FOLDERID_Startup`;
       `TestStartupFolderIsTheOneTheInstallerWritesTo` lo compara con la ruta que
       Inno expande). Si no existe, no se crea.
+    - **Ítem "Iniciar con Windows" (T212, ct-2026-12-03-1138)** — reemplaza
+      el flujo de autoarranque de S5 anterior. Usa
+      `server.tray_start_with_windows` (ES/EN, actualizado en `langChanged`).
+      Alterna el `.lnk` de esta cuenta en la carpeta Inicio. Usa `Piumy.lnk`
+      para la cuenta por defecto y `Piumy (etiqueta).lnk` para una cuenta con
+      nombre, con búsqueda también por el id y la etiqueta de solo número.
+      Abrir otra cuenta crea únicamente los accesos de Escritorio y Programas.
+      Una cuenta con nombre sin vincular limpia sus accesos de autoarranque
+      previos y muestra el ítem deshabilitado. Al vincular se habilita y hereda
+      la preferencia de autoarranque de la cuenta por defecto si existe
+      `Piumy.lnk` (`autostartFolder()`).
+
+      ```mermaid
+      flowchart LR
+          Nueva["Abrir otro Piumy"] --> Manual["Escritorio y Programas"]
+          SinVincular["Cuenta sin vincular"] --> Limpiar["Quitar accesos previos de Inicio"]
+          Vincular["Vincular WhatsApp"] --> Preferencia{"¿Existe Piumy.lnk en Inicio?"}
+          Preferencia -->|Sí| Alta["Crear acceso de esta cuenta en Inicio"]
+          Preferencia -->|No| Bandeja["Ítem habilitado"]
+          Alta --> Bandeja
+          Bandeja --> Alternar["Clic para crear o quitar su acceso"]
+      ```
+
     - **Smoke real (binario de prueba, `LOCALAPPDATA` propio, puertos solo en
       loopback, claves falsas; sin clics de escritorio):** hijo sembrado con el
       hash del padre (log "clave del tablero: heredada…"); `<title>` y

@@ -20,7 +20,7 @@ import (
 // ct-2026-09-20-1134; st/sm S5, ct-2026-09-23-2038) — unused here, there's no
 // menu to translate, recolor or open another account from yet, but main.go
 // calls this unconditionally and Go needs one signature for both build tags.
-func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL string, lang i18n.Lang, langChanged <-chan i18n.Lang, account string, st *store.Store, sm *state.Manager) {
+func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL string, lang i18n.Lang, langChanged <-chan i18n.Lang, account string, st *store.Store, sm *state.Manager, pairedAtStart bool, paired func() bool) {
 	<-ctx.Done()
 }
 

@@ -76,7 +76,7 @@ var trayIcon []byte
 // WhatsApp name once the session has one, re-read from sm every
 // accountLabelPollEvery, and the shortcuts are renamed with it. st is where
 // "Abrir otro Piumy" reads this account's dashboard login to hand it on.
-func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL string, lang i18n.Lang, langChanged <-chan i18n.Lang, account string, st *store.Store, sm *state.Manager) {
+func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL string, lang i18n.Lang, langChanged <-chan i18n.Lang, account string, st *store.Store, sm *state.Manager, pairedAtStart bool, paired func() bool) {
 	systray.Run(func() {
 		// T37 (ct-2026-08-08-1433, boss: "quiero que el tray diga la version
 		// de piumy" — acotado después, verbatim: "en el tray en el menú, no
@@ -97,6 +97,17 @@ func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL st
 		// tiene que decirlo. No "corregir" esto para que quede igual a la
 		// versión: son dos jobs distintos.
 		label, bare := accountLabels(account, sm)
+		startupDir, err := startupFolder()
+		if err != nil {
+			log.Printf("tray: carpeta Inicio de Windows: %v", err)
+		}
+		// T212 (ct-2026-12-03-1138): clean up Startup entries left by S5
+		// for named accounts that were opened and never linked.
+		canStart := account == "" || pairedAtStart
+		startupNames := startupShortcutNames(account, label, bare)
+		if startupDir != "" && !canStart {
+			logStartupError(removeStartupShortcuts(startupDir, startupNames))
+		}
 		title := trayTitle(label)
 		// S3 (ct-2026-09-20-1202): config.ColorForAccount is the ONE place
 		// that decides what color this account gets — internal/restapi reads
@@ -119,6 +130,9 @@ func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL st
 			// restarts) while the shortcuts still carry the id.
 			if label != account {
 				go renameShortcutsToLabel(account, label, bare)
+				if startupDir != "" && canStart {
+					logStartupError(renameAccountShortcuts([]string{startupDir}, label, account, bare))
+				}
 			}
 		}
 		mOpen := systray.AddMenuItem(i18n.T(lang, "server.tray_open_dashboard"), i18n.T(lang, "server.tray_open_dashboard_tooltip"))
@@ -130,6 +144,10 @@ func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL st
 		if config.CanOpenAnotherAccount() {
 			mAnother = systray.AddMenuItem(i18n.T(lang, "server.tray_open_another"), i18n.T(lang, "server.tray_open_another_tooltip"))
 			anotherClicked = mAnother.ClickedCh
+		}
+		mStartup := systray.AddMenuItemCheckbox(i18n.T(lang, "server.tray_start_with_windows"), "", startupEnabled(startupDir, startupNames))
+		if !canStart || startupDir == "" {
+			mStartup.Disable()
 		}
 		mQuit := systray.AddMenuItem(i18n.T(lang, "server.tray_quit"), i18n.T(lang, "server.tray_quit_tooltip"))
 
@@ -162,16 +180,34 @@ func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL st
 					// Own goroutine: it runs powershell (about a second) and must
 					// not freeze this loop — Quit and language changes keep working.
 					go openAnotherPiumy(st)
+				case <-mStartup.ClickedCh:
+					if startupDir != "" && (account == "" || paired()) {
+						logStartupError(toggleStartupShortcut(startupDir, account, startupNames))
+						refreshStartupCheck(mStartup, startupDir, startupNames)
+					}
 				case <-trayTick:
 					if account != "" {
-						if newLabel, newBare := accountLabels(account, sm); newLabel != label {
+						nowPaired := paired()
+						if startupDir != "" && canStart && !nowPaired {
+							logStartupError(removeStartupShortcuts(startupDir, startupNames))
+						}
+						if newLabel, newBare := accountLabels(account, sm); newLabel != label || newBare != bare {
 							previous := label
-							label = newLabel
+							label, bare = newLabel, newBare
 							mAccount.SetTitle(i18n.T(curLang, "account.label", "account", label))
 							mAccount.SetTooltip(i18n.T(curLang, "account.label", "account", label))
-							go renameShortcutsToLabel(account, label, previous, newBare)
+							go renameShortcutsToLabel(account, label, previous, bare)
+							if startupDir != "" && nowPaired {
+								logStartupError(renameAccountShortcuts([]string{startupDir}, label, account, previous, bare))
+							}
+							startupNames = startupShortcutNames(account, label, bare)
+						}
+						if startupDir != "" && nowPaired != canStart {
+							canStart = nowPaired
+							updateStartupAvailability(mStartup, account, startupNames, nowPaired)
 						}
 					}
+					refreshStartupCheck(mStartup, startupDir, startupNames)
 					// The title/tooltip are set from appearanceFor, not from
 					// trayTitle directly: while WhatsApp is down the tooltip
 					// also carries the motive, and the mouse hovers BEFORE
@@ -211,6 +247,7 @@ func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL st
 						mAnother.SetTitle(i18n.T(newLang, "server.tray_open_another"))
 						mAnother.SetTooltip(i18n.T(newLang, "server.tray_open_another_tooltip"))
 					}
+					mStartup.SetTitle(i18n.T(newLang, "server.tray_start_with_windows"))
 					mQuit.SetTitle(i18n.T(newLang, "server.tray_quit"))
 					mQuit.SetTooltip(i18n.T(newLang, "server.tray_quit_tooltip"))
 					mVersion.SetTooltip(i18n.T(newLang, "server.tray_version_tooltip"))
@@ -226,6 +263,32 @@ func runTrayOrWait(ctx context.Context, stop context.CancelFunc, dashboardURL st
 			}
 		}()
 	}, func() { stop() })
+}
+
+func logStartupError(err error) {
+	if err != nil {
+		log.Printf("tray: iniciar con Windows: %v", err)
+	}
+}
+
+func updateStartupAvailability(item *systray.MenuItem, account string, names []string, paired bool) {
+	if !paired {
+		item.Disable()
+		return
+	}
+	if dir := autostartFolder(); dir != "" {
+		logStartupError(enableStartupShortcut(dir, account, names))
+	}
+	item.Enable()
+}
+
+func refreshStartupCheck(item *systray.MenuItem, dir string, names []string) {
+	enabled := startupEnabled(dir, names)
+	if enabled && !item.Checked() {
+		item.Check()
+	} else if !enabled && item.Checked() {
+		item.Uncheck()
+	}
 }
 
 // browserAppPath resolves exeName's full path via the Windows registry's App

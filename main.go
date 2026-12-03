@@ -815,12 +815,13 @@ func main() {
 	// opens its own dashboard — see openDashboardAtStart. Read here, after
 	// everything is bound and serving: pairing can't have started (it waits
 	// for the "Conectar QR" click), so Paired() still means "linked at boot".
-	if openDashboardAtStart(cfg.Account, gw.Paired()) {
+	pairedAtStart := gw.Paired()
+	if openDashboardAtStart(cfg.Account, pairedAtStart) {
 		go showDashboard(dashboardURL, cfg.Account, sm)
 	}
 	// T186: a second launch of this account asks for the dashboard through here.
 	listenShowRequests(dataDir, func() { showDashboard(dashboardURL, cfg.Account, sm) })
-	runTrayOrWait(ctx, stop, dashboardURL, i18n.Resolve(trayRaw), trayLangChanged, cfg.Account, s, sm)
+	runTrayOrWait(ctx, stop, dashboardURL, i18n.Resolve(trayRaw), trayLangChanged, cfg.Account, s, sm, pairedAtStart, gw.Paired)
 	log.Println("piumy-gateway shutting down")
 
 	// Orden de apagado: dejar de aceptar tráfico nuevo -> drenar el

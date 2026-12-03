@@ -13,7 +13,7 @@ import (
 )
 
 func TestCmdScriptQuotesEveryPathAndRestartsOnlyIfNothingRuns(t *testing.T) {
-	got := cmdScript(`C:\a b\Piumy-Setup-9.9.9.exe`, `C:\a b\logs\update.log`, `C:\a b\Piumy.exe`, 20)
+	got := cmdScript(`C:\a b\Piumy-Setup-9.9.9.exe`, `C:\a b\logs\update.log`, `C:\a b\Piumy.exe`, 20, "")
 
 	want := []string{
 		`start "" /wait "C:\a b\Piumy-Setup-9.9.9.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="C:\a b\logs\update.log"`,
@@ -33,9 +33,26 @@ func TestCmdScriptQuotesEveryPathAndRestartsOnlyIfNothingRuns(t *testing.T) {
 
 // cmd expands %NAME% inside a batch file, so a "%" in a path has to be doubled.
 func TestCmdScriptDoublesPercentSigns(t *testing.T) {
-	got := cmdScript(`C:\100%\setup.exe`, `C:\100%\u.log`, `C:\100%\Piumy.exe`, 1)
+	got := cmdScript(`C:\100%\setup.exe`, `C:\100%\u.log`, `C:\100%\Piumy.exe`, 1, "")
 	if strings.Contains(strings.ReplaceAll(got, "%%", ""), `100%\`) {
 		t.Errorf("a single %% reached the script, cmd would expand it:\n%s", got)
+	}
+}
+
+func TestCmdScriptPreservesStartupOptOut(t *testing.T) {
+	startupDir := t.TempDir()
+	const taskOverride = ` /MERGETASKS="!startupicon"`
+	generate := func() string {
+		return cmdScript(`C:\app\setup.exe`, `C:\app\update.log`, `C:\app\Piumy.exe`, 1, startupDir)
+	}
+	if script := generate(); !strings.Contains(script, taskOverride+"\r\n") {
+		t.Errorf("script should disable startupicon when Piumy.lnk is absent:\n%s", script)
+	}
+	if err := os.WriteFile(filepath.Join(startupDir, "Piumy.lnk"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if script := generate(); strings.Contains(script, "/MERGETASKS") {
+		t.Errorf("script should preserve the previous tasks with Piumy.lnk present:\n%s", script)
 	}
 }
 
@@ -189,7 +206,7 @@ func TestPlatformLaunchRunsTheSetupAndRestartsPiumyOnlyIfItIsDown(t *testing.T) 
 		t.Cleanup(func() { exec.Command("taskkill", "/F", "/IM", image).Run() }) // only this test's own image
 
 		plan := Plan{Version: "9.9.9", Package: setup, Dir: dir, Log: filepath.Join(dir, "logs", "update-9.9.9.log"), Exe: piumy}
-		if err := platformLaunch(plan); err != nil {
+		if err := launchWindowsPlan(plan, t.TempDir()); err != nil {
 			t.Fatal(err)
 		}
 		waitFor(t, "the Setup to run", func() bool { _, err := os.Stat(filepath.Join(dir, "setup-ran")); return err == nil })

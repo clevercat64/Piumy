@@ -54,7 +54,10 @@ func (a *Adapter) handleEvent(evt any) {
 		// HistorySync can carry thousands of messages — never block
 		// whatsmeow's own event dispatcher on processing it.
 		go a.handleHistorySync(v)
+	case *events.PairSuccess:
+		a.paired.Store(true)
 	case *events.LoggedOut:
+		a.paired.Store(false)
 		a.handleDisconnect("logged out from WhatsApp ("+v.Reason.String()+")", true, "error", state.WADownLoggedOut)
 	case *events.TemporaryBan:
 		a.handleDisconnect(v.String(), true, "error", state.WADownTempBan)

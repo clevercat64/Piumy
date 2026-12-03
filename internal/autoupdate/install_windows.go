@@ -10,6 +10,8 @@ import (
 	"strings"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 const (
@@ -89,11 +91,16 @@ func countImage(image string) (int, error) {
 // child survives its parent dying, and CleverCoder's terminal job rejects
 // CREATE_BREAKAWAY_FROM_JOB outright.
 func platformLaunch(p Plan) error {
+	startupDir, _ := windows.KnownFolderPath(windows.FOLDERID_Startup, 0)
+	return launchWindowsPlan(p, startupDir)
+}
+
+func launchWindowsPlan(p Plan, startupDir string) error {
 	if err := os.MkdirAll(filepath.Dir(p.Log), 0o700); err != nil {
 		return err
 	}
 	wrapper := strings.TrimSuffix(p.Log, ".log") + ".cmd"
-	if err := os.WriteFile(wrapper, []byte(cmdScript(p.Package, p.Log, p.Exe, restartGraceSeconds)), 0o600); err != nil {
+	if err := os.WriteFile(wrapper, []byte(cmdScript(p.Package, p.Log, p.Exe, restartGraceSeconds, startupDir)), 0o600); err != nil {
 		return err
 	}
 	cmd := exec.Command(wrapper)
@@ -109,13 +116,22 @@ func platformLaunch(p Plan) error {
 // by full path: measured in T176, a PATH that starts with Git for Windows'
 // usr\bin (anyone who started Piumy from Git Bash) resolves "find" to GNU find,
 // which would make "is Piumy running?" always answer no.
-func cmdScript(setup, log, exe string, graceSeconds int) string {
+func cmdScript(setup, log, exe string, graceSeconds int, startupDir string) string {
+	// T212 (ct-2026-12-03-1138): Inno remembers previous tasks. An absent
+	// Piumy.lnk means the owner opted out, even if Inno last saw the task on.
+	// Keep previous tasks when the folder or its contents can't be resolved.
+	var tasks string
+	if startupDir != "" {
+		if _, err := os.Stat(filepath.Join(startupDir, "Piumy.lnk")); os.IsNotExist(err) {
+			tasks = ` /MERGETASKS="!startupicon"`
+		}
+	}
 	const sys = `%SystemRoot%\System32\`
 	image := filepath.Base(exe)
 	lines := []string{
 		"@echo off",
 		"rem Generado por Piumy (T176): corre el instalador y se asegura de que Piumy quede corriendo.",
-		fmt.Sprintf(`start "" /wait %s /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG=%s`, q(setup), q(log)),
+		fmt.Sprintf(`start "" /wait %s /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG=%s%s`, q(setup), q(log), tasks),
 		fmt.Sprintf("%sping.exe -n %d 127.0.0.1 >nul", sys, graceSeconds+1),
 		fmt.Sprintf(`%stasklist.exe /FI "IMAGENAME eq %s" /NH 2>nul | %sfind.exe /I "%s" >nul`, sys, image, sys, image),
 		fmt.Sprintf(`if errorlevel 1 start "" /D %s %s`, q(filepath.Dir(exe)), q(exe)),

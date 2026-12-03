@@ -23,9 +23,9 @@ const installerStartupShortcut = "Piumy.lnk"
 // openAnotherPiumy is the tray item "Abrir otro Piumy" (S4, ct-2026-09-23-1908):
 // reserve the next account name, leave two "Piumy (cuenta-N)" shortcuts
 // (Desktop + Start Menu, in the account's own color) for the next time, and
-// start the new Piumy as its own process. S5 (ct-2026-09-23-2038): a third one
-// in the Startup folder when this Piumy itself starts with Windows, and the new
-// Piumy opens with THIS Piumy's login instead of the factory one. Blocking
+// start the new Piumy as its own process. It opens with THIS Piumy's login
+// (S5, ct-2026-09-23-2038). T212 (ct-2026-12-03-1138) defers the Startup
+// shortcut until pairing. Blocking
 // (powershell takes a couple of seconds per shortcut) — the tray calls it in a
 // goroutine. Everything after the name is best effort: a shortcut that can't be
 // written (locked-down PowerShell, a read-only Desktop) is logged and the new
@@ -49,9 +49,6 @@ func openAnotherPiumy(st *store.Store) {
 	if dirs, err := shortcutFolders(); err != nil {
 		log.Printf("tray: accesos directos de %s: %v", name, err)
 	} else {
-		if dir := autostartFolder(); dir != "" {
-			dirs = append(dirs, dir)
-		}
 		if err := createAccountShortcuts(dirs, exe, name, icon); err != nil {
 			log.Printf("tray: accesos directos de %s: %v", name, err)
 		}
@@ -67,9 +64,8 @@ func openAnotherPiumy(st *store.Store) {
 	}
 }
 
-// autostartFolder returns the Startup folder when the user chose "start with
-// Windows" at install time (S5), "" when they didn't — a new account then does
-// not start with Windows either.
+// autostartFolder returns Startup if the default account starts with Windows.
+// A named account inherits that preference when it first pairs (T212).
 func autostartFolder() string {
 	dir, err := startupFolder()
 	if err != nil {
@@ -82,8 +78,7 @@ func autostartFolder() string {
 }
 
 // renameShortcutsToLabel gives this account's shortcuts the label the tray
-// shows (S5) — every folder createAccountShortcuts may have written to, the
-// Startup one included (a folder without the file is skipped). The shortcut is
+// shows (S5) on the Desktop and Start Menu. The shortcut is
 // looked up by the account's id and by olds, the labels it may carry so far.
 // Best effort, logged: the account works the same with the old file names.
 func renameShortcutsToLabel(account, label string, olds ...string) {
@@ -91,9 +86,6 @@ func renameShortcutsToLabel(account, label string, olds ...string) {
 	if err != nil {
 		log.Printf("tray: renombrar accesos directos de %s: %v", account, err)
 		return
-	}
-	if dir, err := startupFolder(); err == nil {
-		dirs = append(dirs, dir)
 	}
 	if err := renameAccountShortcuts(dirs, label, append([]string{account}, olds...)...); err != nil {
 		log.Printf("tray: renombrar accesos directos de %s: %v", account, err)
@@ -123,11 +115,15 @@ func createAccountShortcuts(dirs []string, exe, name, iconPath string) error {
 	var errs []error
 	for _, dir := range dirs {
 		lnk := filepath.Join(dir, shortcutName(name))
-		if err := createShortcut(lnk, exe, "--account "+name, filepath.Dir(exe), iconPath); err != nil {
+		if err := createAccountShortcut(lnk, exe, name, iconPath); err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", lnk, err))
 		}
 	}
 	return errors.Join(errs...)
+}
+
+func createAccountShortcut(link, exe, account, icon string) error {
+	return createShortcut(link, exe, "--account "+account, filepath.Dir(exe), icon)
 }
 
 // launchAccount starts exe --account name as its own process — Release()d, not
