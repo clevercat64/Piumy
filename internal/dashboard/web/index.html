@@ -110,7 +110,7 @@
              Configuración, que antes vivían al pie de la tarjeta de salud —
              a 360/768 px, debajo del primer pantallazo. -->
         <h1 class="sec-title" id="sectitle"></h1>
-        <span class="live"><span class="pulse"></span> <span data-i18n="status.alive">activo</span> · <span id="moodlabel"></span> · <span class="badge" id="status">—</span><span class="fresh" id="fresh"></span></span>
+        <span class="live"><span class="pulse"></span> <span data-i18n="status.alive">activo</span> · <span id="moodlabel"></span> · <span class="badge" id="status" data-i18n="action.loading">Cargando…</span><span class="fresh" id="fresh"></span></span>
         <!-- Modo privacidad (T85, ct-2026-08-28-0059; alcance corregido a
              SOLO números en T93) — ojito que tapa números de teléfono
              (incluido el propio) para mostrar el tablero en stream sin
@@ -157,7 +157,7 @@
         <div class="hero-panel">
           <div class="avatar avatar-xl" id="heroavatar"></div>
           <div class="hero-id">
-            <div class="hero-name" id="name">Conecta tu WhatsApp</div>
+            <div class="hero-name" id="name"></div>
             <!-- T112c: el nombre no es editable acá — WhatsApp no le da esa
                  operación a ningún programa externo (verificado contra el
                  cliente vendored, ver MANUAL.md#T92 y #T112c). Sin nota al
@@ -180,10 +180,10 @@
               <span class="hero-status-text" id="herostatus_text"></span>
               <button type="button" class="hero-status-pencil" id="herostatus_pencil" title="Editar estado" aria-label="Editar estado" data-i18n-title="hero.edit_status" data-i18n-aria-label="hero.edit_status">✎</button>
             </div>
-            <div class="hero-number prose" id="num">Escanea el QR para vincular tu cuenta al gateway</div>
+            <div class="hero-number prose" id="num" data-i18n="action.loading">Cargando…</div>
           </div>
           <div class="cta">
-            <button class="btn pri" type="button" id="qrbtn" data-i18n="hero.connect_qr">Conectar QR</button>
+            <button class="btn pri hidden" type="button" id="qrbtn" data-i18n="hero.connect_qr">Conectar QR</button>
             <!-- T116 (ct-2026-09-01-2040), pedido del dueño verbatim: "y ese
                  boton escondelo ya que lo unico cambiable es el estado que
                  ahora tendra un lapiz directo". Oculto SIEMPRE (ya no se

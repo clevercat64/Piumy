@@ -9083,6 +9083,12 @@ ANTES de escribir el código que lo usa.
 
 ## restapi — `internal/restapi`
 
+- **Arranque del tablero (T213, ct-2026-12-03-1201)** — `app.js` consulta
+  `/api/status` al abrir. Muestra «Cargando…» hasta la respuesta y
+  «sin respuesta de Piumy» si falla o vence el plazo de 5 s. El sondeo
+  de 15 s reintenta y el primer estado válido completa el arranque.
+  El QR se habilita con `connected=false` y el 401 abre el login.
+
 - **Tablero de borde a borde (T212, ct-2026-12-03-1138)** —
   `internal/dashboard/web/style.css` extiende `.app` a toda la ventana,
   también sin vincular. La navegación pasa arriba en ventanas angostas.

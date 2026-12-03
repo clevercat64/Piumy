@@ -9,9 +9,13 @@
     if (!apiKey) return path;
     return path + (path.indexOf("?") === -1 ? "?" : "&") + "key=" + encodeURIComponent(apiKey);
   }
-  function api(path) {
-    return fetch(withKey(path)).then(function (r) {
-      if (!r.ok) throw new Error(path + " -> " + r.status);
+  function api(path, signal) {
+    return fetch(withKey(path), { signal: signal }).then(function (r) {
+      if (!r.ok) {
+        var error = new Error(path + " -> " + r.status);
+        error.status = r.status;
+        throw error;
+      }
       return r.json();
     });
   }
@@ -64,8 +68,8 @@
   // applyI18n() ya funciona sobre [data-i18n] — hoy no traduce nada porque
   // ningún elemento tiene ese atributo todavía, y ESO es la prueba de que el
   // mecanismo no rompió nada (T153: "el tablero se ve exactamente igual").
-  function loadI18n() {
-    return api("/api/i18n").then(function (d) {
+  function loadI18n(signal) {
+    return api("/api/i18n", signal).then(function (d) {
       state.i18n = { lang: d.lang || "es", language: d.language || "", texts: d.texts || {} };
     });
   }
@@ -101,8 +105,8 @@
   // idiomas — ver badge.backup_summary). Si la clave todavía no existe en
   // el catálogo (loadI18n() sin resolver, o un typo), devuelve la clave
   // entre corchetes: roto y visible se encuentra, roto y callado no.
-  function t(key, vars) {
-    var template = state.i18n.texts[key];
+  function t(key, vars, fallback) {
+    var template = state.i18n.texts[key] || fallback;
     if (!template) return "[" + key + "]";
     if (!vars) return template;
     return template.replace(/\{(\w+)\}/g, function (m, name) {
@@ -521,13 +525,41 @@
     if (texto) el.appendChild(document.createTextNode(" " + texto));
   }
 
+  // T213 (ct-2026-12-03-1201): un fallo del sondeo solo dice que Piumy
+  // no respondió. El QR requiere un estado explícito de WhatsApp.
+  var STATUS_TIMEOUT_MS = 5000;
   function loadStatus() {
-    return api("/api/status").then(function (s) {
+    return api("/api/status", AbortSignal.timeout(STATUS_TIMEOUT_MS)).then(function (s) {
+      if (!s || typeof s.connected !== "boolean") throw new Error("Invalid /api/status");
+      return s;
+    }).catch(function (e) {
+      document.getElementById("qrbtn").classList.add("hidden");
+      setQROverlay(false);
+      stopQRRefreshTimer();
+      if (e.status === 401) {
+        showLogin();
+      } else {
+        var status = document.getElementById("status");
+        status.removeAttribute("data-i18n");
+        status.classList.remove("disconnected");
+        var message = t("status.unreachable", null, "sin respuesta de Piumy");
+        status.textContent = message;
+        if (!state.lastStatus || !state.lastStatus.connected) {
+          var num = document.getElementById("num");
+          num.removeAttribute("data-i18n");
+          num.textContent = message;
+          document.getElementById("name").textContent = "";
+        }
+      }
+      throw e;
+    }).then(function (s) {
+      var init = !state.lastStatus || !document.getElementById("loginmodal").classList.contains("hidden");
       state.lastStatus = s;
       hideLogin();
       applyAccountIdentity(s.account, s.account_color);
       var heroAvatarWrap = document.getElementById("heroavatar");
       var heroNum = document.getElementById("num");
+      heroNum.removeAttribute("data-i18n");
       heroNum.classList.toggle("prose", !s.connected);
       if (s.connected) {
         document.getElementById("name").textContent = s.name || t("data.unnamed");
@@ -539,6 +571,7 @@
         heroAvatarWrap.replaceChildren();
       }
       var st = document.getElementById("status");
+      st.removeAttribute("data-i18n");
       if (s.connected) {
         st.textContent = "\ud83d\udfe2 " + t("status.connected") + (s.own_number ? " \u00b7 " + ownNumberDisplay(s.own_number) : "");
         st.classList.remove("disconnected");
@@ -602,9 +635,17 @@
       applyMood(s.mood);
       applyLinkGate(s);
       qrUpdateTimer(s);
-    }).catch(function (e) {
-      showLogin();
-      throw e;
+      // El primer éxito puede llegar por el sondeo periódico o tras el login.
+      if (init) {
+        render(); // T197: las listas dicen "Cargando…" mientras llega su primera respuesta, no quedan en blanco
+        loadChats();
+        loadPendingDrafts();
+        loadAgents();
+        loadOriginDefaults();
+        loadProfileStatus();
+        connectEvents();
+      }
+      return s;
     });
   }
 
@@ -3160,7 +3201,10 @@
       // cerrar el modal y abrir el QR de una, mismo camino que "Conectar
       // QR" (startReconnectFlow).
       document.getElementById("disconnectmodal").classList.add("hidden");
-      startReconnectFlow();
+      // T213: confirmar connected=false antes de abrir el QR.
+      loadStatus().then(function (s) {
+        if (!s.connected) startReconnectFlow();
+      }).catch(function () {});
     }).catch(function (e) {
       result.textContent = t("error.prefix") + e.message;
     });
@@ -3379,13 +3423,7 @@
     }).then(function () {
       document.getElementById("login_pass").value = "";
       result.textContent = "";
-      loadStatus().then(function () {
-        loadChats();
-        loadPendingDrafts();
-        loadAgents();
-        loadOriginDefaults();
-        connectEvents();
-      }).catch(function () {}); // already surfaced via showLogin() inside loadStatus
+      loadStatus().catch(function () {}); // loadStatus ya muestra el fallo
     }).catch(function () {
       result.textContent = t("auth.invalid_credentials");
     });
@@ -4310,17 +4348,9 @@
   // porque ese primer render corría antes de que este mismo loadI18n()
   // resolviera. Bug real, ya en producción — lo encontró T164 mirando la
   // pantalla, ningún test lo veía.
-  loadI18n().then(applyAllI18n).catch(function () {}).then(function () {
+  loadI18n(AbortSignal.timeout(STATUS_TIMEOUT_MS)).then(applyAllI18n).catch(function () {}).then(function () {
     return loadStatus();
-  }).then(function () {
-    render(); // T197: las listas dicen "Cargando…" mientras llega su primera respuesta, no quedan en blanco
-    loadChats();
-    loadPendingDrafts();
-    loadAgents();
-    loadOriginDefaults();
-    loadProfileStatus();
-    connectEvents();
-  }).catch(function () {}); // already surfaced via showLogin() inside loadStatus
+  }).catch(function () {}); // loadStatus ya muestra el fallo
   setInterval(function () { loadStatus().catch(function () {}); }, 15000);
   setInterval(function () { loadPendingDrafts().catch(function () {}); }, 15000);
   setInterval(function () { loadAgents().catch(function () {}); }, 15000);

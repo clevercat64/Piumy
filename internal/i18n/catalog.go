@@ -281,6 +281,7 @@ var esCatalog = map[string]string{
 	// palabras cambia entre idiomas).
 	"status.connected":    "conectado",
 	"status.disconnected": "desconectado",
+	"status.unreachable":  "sin respuesta de Piumy",
 	"badge.off":           "apagado",
 
 	// T190 (ct-2026-11-11-101756): POR QUÉ está desconectado, no solo que
@@ -833,6 +834,7 @@ var enCatalog = map[string]string{
 
 	"status.connected":    "connected",
 	"status.disconnected": "disconnected",
+	"status.unreachable":  "no response from Piumy",
 
 	// T190 (ct-2026-11-11-101756): WHY it is disconnected, not just that it
 	// is — with a single generic word, an unlink looks exactly like a
