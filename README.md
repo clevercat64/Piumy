@@ -11,7 +11,7 @@ You do not need this repository to use Piumy. Download the file for your system 
 | System | File |
 |---|---|
 | Windows | `Piumy-Setup-<version>.exe` — one double click |
-| Linux (PC, Raspberry Pi) | `Piumy-<version>-linux-amd64.tar.gz` (PC), `-linux-arm64.tar.gz` (64-bit Raspberry Pi OS), `-linux-armv7.tar.gz` (32-bit Raspberry Pi OS) |
+| Linux | `Piumy-<version>-linux-amd64.tar.gz` (x86-64), `-linux-arm64.tar.gz` (ARM64), `-linux-armv7.tar.gz` (ARMv7) |
 | macOS | `Piumy-<version>-darwin-arm64.tar.gz` (Apple silicon), `-darwin-amd64.tar.gz` (Intel) |
 
 This repository is the source: for reading it, auditing it, or building it yourself.
@@ -64,7 +64,7 @@ Good to know:
 
 - There is no tray icon or window outside Windows — the dashboard is the interface.
 - Outside Windows nothing stops a second copy of Piumy from starting. If you ever ran it by hand, close it before updating, and never run two against the same data folder.
-- On a server or a Raspberry Pi without a login session, the service only runs while you are logged in. To start it at boot: `loginctl enable-linger $USER`.
+- On a server without a login session, the service only runs while you are logged in. To start it at boot: `loginctl enable-linger $USER`.
 - By default Piumy listens on all network interfaces (agents on `8091`, dashboard on `8092`). Both ask for a key or password; to keep the dashboard to this machine only, add `"PIUMY_REST_ADDR": "127.0.0.1:8092"` to `piumy-config.json` and restart.
 - Not confirmed on a real machine: a **fresh** install (its interactive prompts need a terminal), the real Piumy binary under the service, `shellcheck`, and everything on macOS — that launchd accepts the service file, the macOS commands in the table above, and the quarantine attribute. On Linux, systemd did accept the service file this installer writes.
 
