@@ -101,7 +101,7 @@
     border:1px solid var(--green);background:var(--green);color:var(--btn-ink);cursor:pointer;
   }
   .btn:hover{filter:brightness(1.08)}
-  .steps{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:22px;max-width:340px}
+  .steps{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:22px;max-width:440px}
   .steps .btn{text-align:center}
   .btn.cc{display:inline-flex;align-items:center;justify-content:center;gap:11px}
   .btn.cc img{width:26px;height:26px;display:block}
@@ -232,8 +232,8 @@
         <img src="img/clevercoder.png" alt="" width="26" height="26">
         <span class="en">1. Download CleverCoder</span><span class="es">1. Descarga CleverCoder</span>
       </a>
-      <a class="btn ghost" href="download/">
-        <span class="en">2. Download Piumy</span><span class="es">2. Descarga Piumy</span>
+      <a class="btn ghost" href="download/#plugin">
+        <span class="en">2. Turn on the Piumy plugin in CleverCoder</span><span class="es">2. Activa el plugin de Piumy en CleverCoder</span>
       </a>
     </div>
     </div>
@@ -470,31 +470,21 @@
 
 <section id="install">
   <div class="wrap">
-    <h2><span class="en">3. First run on Windows</span><span class="es">3. Primer inicio en Windows</span></h2>
+    <h2><span class="en">2. Turn on the Piumy plugin in CleverCoder</span><span class="es">2. Activa el plugin de Piumy en CleverCoder</span></h2>
+    <p class="dim">
+      <span class="en">In CleverCoder, open the <strong>Pool</strong>, find <strong>Piumy</strong> and turn it on for the agent that will answer your WhatsApp. That connects your agent to Piumy: messages arrive in its terminal by themselves.</span>
+      <span class="es">En CleverCoder, abre la <strong>Pool</strong>, busca <strong>Piumy</strong> y actívalo para el agente que va a atender tu WhatsApp. Eso conecta tu agente con Piumy: los mensajes le llegan solos a su terminal.</span>
+    </p>
+    <h2><span class="en">3. Install Piumy</span><span class="es">3. Instala Piumy</span></h2>
+    <p class="dim">
+      <span class="en">Get the installer for your system from <a href="download/#piumy">Downloads</a>.</span>
+      <span class="es">Baja el instalador para tu sistema desde <a href="download/#piumy">Descargas</a>.</span>
+    </p>
+    <h2><span class="en">4. First run</span><span class="es">4. Primer inicio</span></h2>
     <p class="dim">
       <span class="en">Run the installer and create your password. In the dashboard, click <strong>Connect QR</strong> and scan the code from WhatsApp. Mark your own number as the owner.</span>
       <span class="es">Ejecuta el instalador y crea tu contraseña. En el tablero, pulsa <strong>Conectar QR</strong> y escanea el código desde WhatsApp. Marca tu propio número como dueño.</span>
     </p>
-    <h2><span class="en">4. Connect your agent from CleverCoder</span><span class="es">4. Conecta tu agente desde CleverCoder</span></h2>
-    <div class="cols">
-      <div>
-        <p class="dim">
-          <span class="en">In CleverCoder, ask your agent to add the Piumy MCP server to <code>.mcp.json</code> and connect cAPI to Piumy so WhatsApp messages arrive automatically in your terminal.</span>
-          <span class="es">En CleverCoder, pídele a tu agente que agregue el servidor MCP de Piumy a <code>.mcp.json</code> y conecte cAPI con Piumy para recibir automáticamente los mensajes de WhatsApp en tu terminal.</span>
-        </p>
-      </div>
-      <div>
-        <p class="filename">.mcp.json</p>
-<pre>{
-  "mcpServers": {
-    "piumy": {
-      "url": "http://localhost:8091/mcp",
-      "headers": { "Authorization": "Bearer &lt;token&gt;" }
-    }
-  }
-}</pre>
-      </div>
-    </div>
   </div>
 </section>
 
