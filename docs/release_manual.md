@@ -44,7 +44,7 @@ rama `master`), salvo los que dicen `pwsh`. Los placeholders `<v>` son la versi�
 - **El módulo del vault con la clave privada existe:** «Piumy firma», id
   `a110eebc96264bc1b0bd0d3977578331`, variable `PIUMY_FIRMA`, acceso `mcp` y alcance `local`
   (solo los agentes de este proyecto): desde el 2026-11-11 20:13 el boss lo pasó de `popup`
-  a `mcp` para que la firma no lo espere. Creado el 2026-11-11; su pública es la de
+  a `mcp` para que la clave no lo espere (el script igual se aprueba al cambiar: ver §4). Creado el 2026-11-11; su pública es la de
   `pubkey.go`. Lo comprueba `vault_list` (sale el nombre, nunca el valor).
 
 ## 1. VERSION, CHANGELOG y el commit de release
@@ -167,10 +167,14 @@ vault_run(
 vault_run_status()      # exited, exit_code 0; leaked_in_output [] y leaked_to_disk [] con sweep_complete true
 ```
 
-Con el módulo en `mcp`, `vault_run` no abre el diálogo de aprobación (todos los módulos de
-`env` son `mcp`) y la firma corre sin el boss. Solo si la bóveda está cerrada se la pide a él.
-Si alguna vez el módulo vuelve a `popup`: la aprobación vence a los 5 minutos y cuenta como
-rechazo; avisarle ANTES de lanzar (2026-11-11: la primera corrida venció sin que la viera).
+Con el módulo en `mcp` la **clave** no pide permiso, pero el **script** sí: la bóveda aprueba
+cada `.ps1` por su contenido exacto (huella), y **cada vez que `sign-release.ps1` cambia** el
+boss tiene que aprobarlo una vez en la barra de la ventana. Medido 2026-12-03: T214 tocó el
+script (copia `Piumy-Setup.exe`) y la firma de 0.13.6 quedó esperando esa aprobación; la
+corrida vence a los 10 minutos (`timeout_sec` 600) y cuenta como rechazo. Por eso: si el
+script cambió desde la última release (`git log -1 -- scripts/sign-release.ps1`), **avisarle
+ANTES de lanzar** y lanzar cuando diga que está frente al equipo. Si no cambió, corre sin él
+(salvo que la bóveda esté cerrada).
 
 **Qué hace el script**, en este orden, y falla con un mensaje claro en cada uno:
 
