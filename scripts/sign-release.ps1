@@ -52,11 +52,18 @@ try {
     if ($platforms.Count -eq 0) {
         throw 'no encontré ninguna llamada `package <binario> <plataforma>` en build-all.sh: ¿cambió su forma?'
     }
-    # Con los tar.gz va el Setup de Windows; su nombre lo fija installer/windows/piumy.iss.
-    $names = @("Piumy-Setup-$Version.exe") + @($platforms | ForEach-Object { "Piumy-$Version-$_.tar.gz" })
+    # Con los tar.gz van el Setup versionado y la copia para el enlace estable de la web.
+    $setupName = "Piumy-Setup-$Version.exe"
+    $setupAlias = 'Piumy-Setup.exe'
+    $names = @($setupName, $setupAlias) + @($platforms | ForEach-Object { "Piumy-$Version-$_.tar.gz" })
     $missing = @($names | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:dist $_)) })
     if ($missing.Count -gt 0) {
         throw "faltan en dist/ paquetes de la versión ${Version}: $($missing -join ', ') (¿corrió build-all.sh con VERSION=${Version}?)"
+    }
+    $setupHash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $script:dist $setupName)).Hash
+    $aliasHash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $script:dist $setupAlias)).Hash
+    if ($aliasHash -ne $setupHash) {
+        throw "$setupAlias no coincide con ${setupName}: vuelve a correr build-all.sh"
     }
 
     # Los binarios se armaron con la pública que había en pubkey.go ENTONCES. El exe

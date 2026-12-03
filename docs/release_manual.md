@@ -88,12 +88,13 @@ Necesita Go y **Inno Setup 6** (`ISCC.exe`: en el `PATH`, o en
 `%LOCALAPPDATA%\Programs\Inno Setup 6`). Sin ISCC el script sale con error pero deja
 los binarios; el Setup no se arma.
 
-**Qué produce, medido** (build real de la 0.12.5 en una copia limpia del commit, 2 min 8 s,
-Windows con Inno Setup 6): siete archivos en `dist/`.
+**Qué produce en Windows con Inno Setup 6.** Desde la 0.13.6 se esperan ocho archivos
+en `dist/`, incluida la copia para la descarga directa.
 
 | Archivo | Qué es | ¿Se publica? |
 |---|---|---|
 | `Piumy-Setup-<v>.exe` | instalador de Windows (Inno Setup), ~18 MB | sí |
+| `Piumy-Setup.exe` | copia idéntica para el enlace directo de piumy.app | sí |
 | `Piumy-<v>-linux-amd64.tar.gz` | binario + `install.sh` + `eula.txt` | sí |
 | `Piumy-<v>-linux-arm64.tar.gz` | ídem | sí |
 | `Piumy-<v>-linux-armv7.tar.gz` | ídem | sí |
@@ -111,7 +112,7 @@ scripts siempre nombran la versión.
 **Se comprueba:**
 
 ```bash
-ls dist/Piumy-Setup-<v>.exe dist/Piumy-<v>-*.tar.gz dist/piumy-gateway-windows-amd64.exe   # 7 archivos
+ls dist/Piumy-Setup-<v>.exe dist/Piumy-Setup.exe dist/Piumy-<v>-*.tar.gz dist/piumy-gateway-windows-amd64.exe   # 8 archivos
 tar -tzf dist/Piumy-<v>-linux-amd64.tar.gz                                                  # 3 archivos
 pwsh -NoProfile -Command "(Get-Item dist/Piumy-Setup-<v>.exe).VersionInfo.ProductVersion"   # <v>
 ```
@@ -175,8 +176,8 @@ rechazo; avisarle ANTES de lanzar (2026-11-11: la primera corrida venció sin qu
 
 1. la versión es `x.y.z` y está la variable `PIUMY_RELEASE_SIGNING_KEY`;
 2. `releasePublicKey` de `pubkey.go` no está vacía;
-3. están en `dist/` el Setup y los `tar.gz` de esa versión (la lista de plataformas la lee
-   de las llamadas `package` de `build-all.sh`: una plataforma nueva se firma sola);
+3. están en `dist/` el Setup, su copia idéntica `Piumy-Setup.exe` y los `tar.gz` de esa versión
+   (la lista de plataformas la lee de las llamadas `package` de `build-all.sh`);
 4. el `piumy-gateway-windows-amd64.exe` de `dist/` **contiene** la pública de `pubkey.go`
    (si no, `dist/` se armó antes de ponerla: la release saldría firmada pero sus binarios
    no podrían verificar nada);
@@ -185,14 +186,14 @@ rechazo; avisarle ANTES de lanzar (2026-11-11: la primera corrida venció sin qu
 
 Si algo falla, **borra `dist/SHA256SUMS` y `dist/SHA256SUMS.sig`**: no queda un par viejo o
 a medias que se pueda subir por error. Cuando termina bien imprime
-`OK: 6 paquetes firmados…` y deja los dos archivos.
+`OK: 7 paquetes firmados…` y deja los dos archivos.
 
 **Se comprueba:** `exit_code 0`, la línea `OK:`, y
-`ls dist/SHA256SUMS dist/SHA256SUMS.sig`. `SHA256SUMS` lista exactamente 6 archivos
-(el Setup y los 5 `tar.gz`), uno por línea, `<sha256>  <nombre>`:
+`ls dist/SHA256SUMS dist/SHA256SUMS.sig`. `SHA256SUMS` lista exactamente 7 archivos
+(el Setup, su copia y los 5 `tar.gz`), uno por línea, `<sha256>  <nombre>`:
 
 ```bash
-wc -l < dist/SHA256SUMS      # 6
+wc -l < dist/SHA256SUMS      # 7
 ```
 
 **Nunca** pegar la clave en una terminal, en un `.env` ni en un argumento. Si el script se
@@ -238,7 +239,7 @@ que `git rev-parse "v<v>^{commit}"` (y que `HEAD`, si nadie commiteó encima).
 ## 6. Publicar la release
 
 El título es `Piumy Gateway <v>`; el cuerpo es la sección del CHANGELOG de esa versión
-(es lo que tiene la release de la 0.12.5). Los 8 archivos: el Setup, los 5 `tar.gz`,
+(es lo que tiene la release de la 0.12.5). Los 9 archivos: el Setup, `Piumy-Setup.exe`, los 5 `tar.gz`,
 `SHA256SUMS` y `SHA256SUMS.sig`. **No** el `.exe` suelto.
 
 ```bash
@@ -248,7 +249,7 @@ awk -v v="$V" '$0 ~ "^## "v" " {f=1; next} f && /^---$/ {exit} f' CHANGELOG.md >
 test -s "$NOTES" || echo "ERROR: el CHANGELOG no tiene sección para $V"
 
 gh release create "v$V" \
-  "dist/Piumy-Setup-$V.exe" dist/Piumy-"$V"-*.tar.gz dist/SHA256SUMS dist/SHA256SUMS.sig \
+  "dist/Piumy-Setup-$V.exe" dist/Piumy-Setup.exe dist/Piumy-"$V"-*.tar.gz dist/SHA256SUMS dist/SHA256SUMS.sig \
   --repo clevercat64/Piumy --title "Piumy Gateway $V" --notes-file "$NOTES" \
   --verify-tag --latest
 rm -f "$NOTES"
@@ -266,7 +267,7 @@ proyecto). Subió los 103 MB de la 0.13.0 dentro del tope de 120 s del bloque:
 
 ```powershell
 Set-Location coderoot
-$f = @('dist/Piumy-Setup-<v>.exe') + (Get-ChildItem dist/Piumy-<v>-*.tar.gz | ForEach-Object FullName) + @('dist/SHA256SUMS', 'dist/SHA256SUMS.sig')
+$f = @('dist/Piumy-Setup-<v>.exe', 'dist/Piumy-Setup.exe') + (Get-ChildItem dist/Piumy-<v>-*.tar.gz | ForEach-Object FullName) + @('dist/SHA256SUMS', 'dist/SHA256SUMS.sig')
 gh release create v<v> @f --repo clevercat64/Piumy --title "Piumy Gateway <v>" --notes-file dist/notes-<v>.md --verify-tag --latest
 ```
 
@@ -279,7 +280,7 @@ vuelve a crear: se completa desde la terminal del agente (estos dos comandos sí
 clasificador, medido), y luego se sigue con el paso 7:
 
 ```bash
-gh release upload v<v> dist/Piumy-Setup-<v>.exe dist/Piumy-<v>-*.tar.gz dist/SHA256SUMS dist/SHA256SUMS.sig --repo clevercat64/Piumy --clobber
+gh release upload v<v> dist/Piumy-Setup-<v>.exe dist/Piumy-Setup.exe dist/Piumy-<v>-*.tar.gz dist/SHA256SUMS dist/SHA256SUMS.sig --repo clevercat64/Piumy --clobber
 gh release edit v<v> --repo clevercat64/Piumy --draft=false --latest --title "Piumy Gateway <v>" --notes-file dist/notes-<v>.md
 ```
 
@@ -308,7 +309,7 @@ V=<v>
 D="$(mktemp -d)"
 gh release download "v$V" --repo clevercat64/Piumy --dir "$D"
 
-# a) los archivos bajados son los de SHA256SUMS (6 líneas, todas OK)
+# a) los archivos bajados son los de SHA256SUMS (7 líneas, todas OK)
 (cd "$D" && sha256sum -c SHA256SUMS)
 
 # b) GitHub muestra su digest en CADA asset y coincide con SHA256SUMS. Sin salida = bien.

@@ -113,5 +113,7 @@ if [ ! -f "$setup" ]; then
 	echo "ERROR: ISCC terminó sin error pero no existe $setup." >&2
 	exit 1
 fi
+# Copia para la descarga directa de la web; sign-release.ps1 incluye los dos nombres.
+cp "$setup" dist/Piumy-Setup.exe
 
 ls -la dist/

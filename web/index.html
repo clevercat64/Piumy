@@ -15,7 +15,12 @@
   (function () {
     var lang, theme;
     try { lang = localStorage.getItem('piumy-lang'); theme = localStorage.getItem('piumy-theme'); } catch (e) {}
-    lang = lang || ((navigator.language || 'en').toLowerCase().indexOf('es') === 0 ? 'es' : 'en');
+    var requested = new URLSearchParams(location.search).get('lang');
+    if (requested === 'es' || requested === 'en') {
+      lang = requested;
+      try { localStorage.setItem('piumy-lang', lang); } catch (e) {}
+    }
+    if (lang !== 'es' && lang !== 'en') lang = (navigator.language || 'en').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
     if (!theme) {
       theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
     }
@@ -97,15 +102,8 @@
   }
   .btn:hover{filter:brightness(1.08)}
   .steps{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:22px;max-width:340px}
-  .steps .btn{text-align:center;justify-content:center}
-  .arrow{color:var(--dim);text-align:center;font-family:var(--mono);line-height:1}
-  .btn.love{background:none;color:var(--ink);border-color:var(--line)}
-  .btn.love:hover{border-color:var(--dim)}
-  .btn.cc{
-    display:inline-flex;align-items:center;gap:11px;
-    background:none;color:var(--ink);border-color:var(--line);
-  }
-  .btn.cc:hover{border-color:var(--dim)}
+  .steps .btn{text-align:center}
+  .btn.cc{display:inline-flex;align-items:center;justify-content:center;gap:11px}
   .btn.cc img{width:26px;height:26px;display:block}
   .btn.ghost{background:none;color:var(--green)}
   .btn.ghost:hover{background:color-mix(in srgb, var(--green) 12%, transparent)}
@@ -232,21 +230,16 @@
     <div class="steps">
       <a class="btn cc" href="https://clevercoder.app">
         <img src="img/clevercoder.png" alt="" width="26" height="26">
-        <span class="en">CleverCoder required</span><span class="es">Requisito: CleverCoder</span>
+        <span class="en">1. Download CleverCoder</span><span class="es">1. Descarga CleverCoder</span>
       </a>
-      <span class="arrow" aria-hidden="true">&#8595;</span>
-      <span class="btn love" style="opacity:.55;pointer-events:none">
-        <span class="en">Soon</span><span class="es">Pronto</span>
-      </span>
-      <span class="arrow" aria-hidden="true">&#8595;</span>
-      <a class="btn" href="download/">
-        <span class="en">&#8595; Download Piumy</span><span class="es">&#8595; Descargar Piumy</span>
+      <a class="btn ghost" href="download/">
+        <span class="en">2. Download Piumy</span><span class="es">2. Descarga Piumy</span>
       </a>
     </div>
     </div>
     <p class="meta" style="grid-column:1/-1">
-      <span class="en">Free · AGPL-3.0 · a plugin for <a href="https://clevercoder.app">clevercoder.app</a> · macOS, Linux and the Pi port are coming</span>
-      <span class="es">Gratis · AGPL-3.0 · un complemento de <a href="https://clevercoder.app">clevercoder.app</a> · macOS, Linux y la versión Pi vienen en camino</span>
+      <span class="en">Free · AGPL-3.0 · Windows, macOS and Linux</span>
+      <span class="es">Gratis · AGPL-3.0 · Windows, macOS y Linux</span>
     </p>
   </div>
 
@@ -477,23 +470,18 @@
 
 <section id="install">
   <div class="wrap">
-    <h2><span class="en">Five steps and it's running</span><span class="es">Cinco pasos y está funcionando</span></h2>
+    <h2><span class="en">3. First run on Windows</span><span class="es">3. Primer inicio en Windows</span></h2>
+    <p class="dim">
+      <span class="en">Run the installer and create your password. In the dashboard, click <strong>Connect QR</strong> and scan the code from WhatsApp. Mark your own number as the owner.</span>
+      <span class="es">Ejecuta el instalador y crea tu contraseña. En el tablero, pulsa <strong>Conectar QR</strong> y escanea el código desde WhatsApp. Marca tu propio número como dueño.</span>
+    </p>
+    <h2><span class="en">4. Connect your agent from CleverCoder</span><span class="es">4. Conecta tu agente desde CleverCoder</span></h2>
     <div class="cols">
       <div>
-        <ol class="en">
-          <li>Install Piumy and create your password.</li>
-          <li>Add the MCP server to your agent. In CleverCoder just ask it to &mdash; it writes <code>.mcp.json</code> itself.</li>
-          <li>Open a terminal and tell it to connect cAPI (CleverCoder) with Piumy. Takes about a minute.</li>
-          <li>Scan the QR to link WhatsApp.</li>
-          <li>Mark your own number as the owner.</li>
-        </ol>
-        <ol class="es">
-          <li>Instala Piumy y crea tu contraseña.</li>
-          <li>Agrega el servidor MCP a tu agente. En CleverCoder basta con pedírselo: escribe él mismo el <code>.mcp.json</code>.</li>
-          <li>Abre un terminal y dile que conecte cAPI (CleverCoder) con Piumy. Toma cerca de un minuto.</li>
-          <li>Activa el QR para vincular WhatsApp.</li>
-          <li>Marca tu propio número como dueño.</li>
-        </ol>
+        <p class="dim">
+          <span class="en">In CleverCoder, ask your agent to add the Piumy MCP server to <code>.mcp.json</code> and connect cAPI to Piumy so WhatsApp messages arrive automatically in your terminal.</span>
+          <span class="es">En CleverCoder, pídele a tu agente que agregue el servidor MCP de Piumy a <code>.mcp.json</code> y conecte cAPI con Piumy para recibir automáticamente los mensajes de WhatsApp en tu terminal.</span>
+        </p>
       </div>
       <div>
         <p class="filename">.mcp.json</p>
@@ -505,10 +493,6 @@
     }
   }
 }</pre>
-        <p class="note" style="margin-top:20px">
-          <span class="en"><strong>Why CleverCoder.</strong> With it, each message is injected straight into your agent's terminal: it answers as the conversation happens. Without it, the agent has to go check the inbox itself, and nothing arrives until it does.</span>
-          <span class="es"><strong>Por qué CleverCoder.</strong> Con él, cada mensaje se inyecta directo en el terminal de tu agente: responde mientras la conversación pasa. Sin él, el agente tiene que ir a revisar la bandeja por su cuenta, y no le llega nada hasta que lo haga.</span>
-        </p>
       </div>
     </div>
   </div>
@@ -526,19 +510,19 @@
 
 <section id="next">
   <div class="wrap">
-    <h2><span class="en">What's coming</span><span class="es">Lo que viene</span></h2>
+    <h2><span class="en">More platforms</span><span class="es">Más plataformas</span></h2>
     <div class="cols">
       <div class="item">
-        <h3 class="soon">macOS &#183; Linux</h3>
-        <p><span class="en">The engine already builds for both. What's missing is the packaging.</span><span class="es">El motor ya compila para ambos. Falta el empaquetado.</span></p>
+        <h3>macOS &#183; Linux</h3>
+        <p><span class="en">macOS for Intel and Apple Silicon. Linux for x86-64, ARM64 and ARMv7. Get your package from the <a href="https://github.com/clevercat64/Piumy/releases/latest">latest release</a>, extract it and run <code>sh install.sh</code>. For Raspberry Pi OS, use the <code>-linux-arm64.tar.gz</code> file on 64-bit and <code>-linux-armv7.tar.gz</code> on 32-bit.</span><span class="es">macOS para Intel y Apple Silicon. Linux para x86-64, ARM64 y ARMv7. Descarga tu paquete de la <a href="https://github.com/clevercat64/Piumy/releases/latest">última versión</a>, extráelo y ejecuta <code>sh install.sh</code>. Para Raspberry Pi OS, usa el archivo <code>-linux-arm64.tar.gz</code> en 64 bits y <code>-linux-armv7.tar.gz</code> en 32 bits.</span></p>
       </div>
       <div class="item">
         <h3 class="soon">Raspberry Pi Zero &#183; e&#8209;paper</h3>
-        <p><span class="en">A dedicated device that never sleeps and doesn't need your computer on.</span><span class="es">Un aparato dedicado que nunca duerme y no necesita tu computador encendido.</span></p>
+        <p><span class="en">A dedicated device in development.</span><span class="es">Un equipo dedicado en desarrollo.</span></p>
       </div>
       <div class="item">
         <h3><span class="en">Free, and staying free</span><span class="es">Gratis, y seguirá siéndolo</span></h3>
-        <p><span class="en">Open-source under AGPL-3.0, built by one person. Soon.</span><span class="es">Código abierto bajo AGPL-3.0, lo construye una sola persona. Pronto.</span></p>
+        <p><span class="en">Open-source under AGPL-3.0.</span><span class="es">Código abierto bajo AGPL-3.0.</span></p>
       </div>
     </div>
   </div>
@@ -549,8 +533,8 @@
     <div class="pisplit">
       <img src="img/device.png" alt="" loading="lazy">
       <div>
-        <h2><span class="en">Next: the Pi port</span><span class="es">Lo siguiente: la versión Pi</span></h2>
-        <p class="dim"><span class="en">A Raspberry Pi Zero 2 W with an e-paper face. A device that never sleeps and doesn't need your computer on. It was the original edition, and it's coming back — along with macOS and Linux.</span><span class="es">Una Raspberry Pi Zero 2 W con carita de tinta electrónica. Un aparato que nunca duerme y no necesita tu computador encendido. Fue la edición original, y va a volver, junto con macOS y Linux.</span></p>
+        <h2><span class="en">Pi device in development</span><span class="es">Equipo Pi en desarrollo</span></h2>
+        <p class="dim"><span class="en">A Raspberry Pi Zero 2 W with an e-paper display that runs independently of your computer.</span><span class="es">Una Raspberry Pi Zero 2 W con pantalla de tinta electrónica que funciona sin depender de tu computadora.</span></p>
       </div>
     </div>
   </div>
@@ -574,7 +558,7 @@
       <a class="en" href="https://clever.cat/pricing.html">Pricing</a>
       <a class="es" href="https://clever.cat/precios.html">Precios</a>
     </div>
-    <p><span class="en">A homage to <a href="https://github.com/evilsocket/pwnagotchi">pwnagotchi</a>: original code, borrowed affection. Built with <a href="https://github.com/tulir/whatsmeow">whatsmeow</a> and <a href="https://github.com/mark3labs/mcp-go">mcp-go</a>. By <a href="https://clever.cat">Camilo Brossard · clever.cat</a></span><span class="es">Un homenaje a <a href="https://github.com/evilsocket/pwnagotchi">pwnagotchi</a>: código propio, cariño prestado. Hecho con <a href="https://github.com/tulir/whatsmeow">whatsmeow</a> y <a href="https://github.com/mark3labs/mcp-go">mcp-go</a>. Por <a href="https://clever.cat">Camilo Brossard · clever.cat</a></span></p>
+    <p><span class="en">A homage to <a href="https://github.com/evilsocket/pwnagotchi">pwnagotchi</a>: original code, borrowed affection. Built with <a href="https://github.com/tulir/whatsmeow">whatsmeow</a> and <a href="https://github.com/mark3labs/mcp-go">mcp-go</a>. By <a href="https://clever.cat">clever.cat</a></span><span class="es">Un homenaje a <a href="https://github.com/evilsocket/pwnagotchi">pwnagotchi</a>: código propio, cariño prestado. Hecho con <a href="https://github.com/tulir/whatsmeow">whatsmeow</a> y <a href="https://github.com/mark3labs/mcp-go">mcp-go</a>. Por <a href="https://clever.cat">clever.cat</a></span></p>
   </div>
 </footer>
 
