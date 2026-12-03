@@ -6,6 +6,16 @@ Se actualiza en cada deploy/build junto con el relanzamiento del gateway.
 
 ---
 
+## 0.13.7 — 2026-12-03
+
+### Fixed
+- **Una ventana del tablero abierta durante una actualización ya no se queda con la versión
+  vieja**: el tablero se recarga solo cuando Piumy cambia de versión. Antes, al actualizar,
+  la ventana que ya estaba abierta seguía mostrando la página anterior (por ejemplo, el marco
+  que la 0.13.6 ya había quitado) (T219).
+
+---
+
 ## 0.13.6 — 2026-12-03
 
 ### Changed
