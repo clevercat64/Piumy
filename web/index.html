@@ -123,7 +123,6 @@
   .cols.four{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px 40px}
   .cols h3{margin:0;font-size:18px;color:var(--white);font-weight:650;line-height:1.45;letter-spacing:-0.01em}
   .cols p{color:var(--dim);font-size:14px;margin:2px 0 0}
-  .cols h3.soon{color:var(--green)}
   #truth .cols p,#truth .note{font-size:18px}
   .item+.item{margin-top:26px}
   .cols>.item+.item{margin-top:0}
@@ -139,8 +138,6 @@
   .filename{font-family:var(--mono);font-size:14px;color:var(--dim);margin:0 0 8px}
   .note strong{color:var(--amber);font-weight:650}
 
-  .pisplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
-  .pisplit img{width:100%;height:auto;border-radius:10px;display:block}
 
   footer{border-top:1px solid var(--line);padding:40px 0 64px;color:var(--dim);font-size:14px}
   footer a{color:var(--dim);border-bottom-color:color-mix(in srgb, var(--dim) 45%, transparent)}
@@ -200,7 +197,6 @@
     .wrap{padding:0 22px}
     .hero{padding:52px 0 30px}
     section{padding:58px 0}
-    .pisplit{grid-template-columns:1fr;gap:30px}
   }
   @media (prefers-reduced-motion:reduce){ .msg,.drop{display:none} }
 </style>
@@ -489,34 +485,6 @@
     <div class="cols">
       <div><p class="dim"><span class="en">Conversations, rules and the WhatsApp session stay with you. No server of ours sees them — the only thing that can leave is an optional drift report you switch on yourself, and it never carries chats, numbers or names.</span><span class="es">Conversaciones, reglas y la sesión de WhatsApp se quedan contigo. Ningún servidor nuestro las ve: lo único que puede salir es un reporte de drift opcional que tú enciendes, y nunca lleva chats, números ni nombres.</span></p><p class="dim"><span class="en"><strong>It updates itself.</strong> When a new version is out, Piumy downloads it, refuses it unless it carries the release signature, backs up the WhatsApp session and installs it in a quiet moment. No QR to scan again.</span><span class="es"><strong>Se actualiza solo.</strong> Cuando sale una versión nueva, Piumy la descarga, la rechaza si no trae la firma de la release, respalda la sesión de WhatsApp y la instala en un momento tranquilo. Sin volver a escanear el QR.</span></p></div>
       <div><p class="note"><span class="en"><strong>Before installing.</strong> Piumy reaches WhatsApp through an unofficial path. WhatsApp can ban the account you link. Piumy paces itself to reduce that risk, but nobody can guarantee it.</span><span class="es"><strong>Antes de instalar.</strong> Piumy llega a WhatsApp por una vía no oficial. WhatsApp puede bloquear la cuenta que vincules. Piumy se autorregula para reducir el riesgo, pero nadie puede garantizarlo.</span></p></div>
-    </div>
-  </div>
-</section>
-
-<section id="next">
-  <div class="wrap">
-    <h2><span class="en">More platforms</span><span class="es">Más plataformas</span></h2>
-    <div class="cols">
-      <div class="item">
-        <h3 class="soon">Raspberry Pi Zero &#183; e&#8209;paper</h3>
-        <p><span class="en">A dedicated device in development.</span><span class="es">Un equipo dedicado en desarrollo.</span></p>
-      </div>
-      <div class="item">
-        <h3><span class="en">Free, and staying free</span><span class="es">Gratis, y seguirá siéndolo</span></h3>
-        <p><span class="en">Open-source under AGPL-3.0.</span><span class="es">Código abierto bajo AGPL-3.0.</span></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="pi">
-  <div class="wrap">
-    <div class="pisplit">
-      <img src="img/device.png" alt="" loading="lazy">
-      <div>
-        <h2><span class="en">Pi device in development</span><span class="es">Equipo Pi en desarrollo</span></h2>
-        <p class="dim"><span class="en">A Raspberry Pi Zero 2 W with an e-paper display that runs independently of your computer.</span><span class="es">Una Raspberry Pi Zero 2 W con pantalla de tinta electrónica que funciona sin depender de tu computadora.</span></p>
-      </div>
     </div>
   </div>
 </section>
