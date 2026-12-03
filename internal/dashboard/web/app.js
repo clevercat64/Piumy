@@ -58,7 +58,7 @@
     document.getElementById("loginmodal").classList.add("hidden");
   }
 
-  var state = { chats: [], groups: [], groupMembers: [], loaded: { chats: false, groups: false }, failed: { chats: false, groups: false }, pendingDrafts: null, agents: [], originAgentDefaults: {}, selectedJID: null, appliedSort: "recientes", filterText: "", lastStatus: null, lastUpdate: null, updateUnreachable: false, privacyMode: false, i18n: { lang: "es", language: "", texts: {} } };
+  var state = { chats: [], groups: [], groupMembers: [], loaded: { chats: false, groups: false }, failed: { chats: false, groups: false }, pendingDrafts: null, agents: [], originAgentDefaults: {}, selectedJID: null, appliedSort: "recientes", filterText: "", lastStatus: null, pageVersion: "", lastUpdate: null, updateUnreachable: false, privacyMode: false, i18n: { lang: "es", language: "", texts: {} } };
 
   // ── i18n (T153 etapa 1, ct-2026-09-08-1656): un solo catálogo de textos,
   // servido por el backend — el tablero no guarda su propia lista (si la
@@ -553,6 +553,13 @@
       }
       throw e;
     }).then(function (s) {
+      // T219 (ct-2026-12-03-1908): Piumy se actualizó mientras esta ventana
+      // seguía abierta → se recarga para mostrar la versión nueva, no la vieja.
+      if (s.version && state.pageVersion && s.version !== state.pageVersion) {
+        location.reload();
+        return new Promise(function () {});
+      }
+      if (s.version) state.pageVersion = s.version;
       var init = !state.lastStatus || !document.getElementById("loginmodal").classList.contains("hidden");
       state.lastStatus = s;
       hideLogin();

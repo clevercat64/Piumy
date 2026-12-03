@@ -18,6 +18,7 @@ import (
 	"piumy-gateway/internal/capipush"
 	"piumy-gateway/internal/config"
 	"piumy-gateway/internal/store"
+	"piumy-gateway/internal/version"
 )
 
 // dashboardChatLimit bounds GET /api/chats — bumped from the pre-S1g
@@ -199,6 +200,11 @@ func (d Deps) handleStatus(w http.ResponseWriter, r *http.Request) {
 		// number tail once linked. The color stays derived from the id above.
 		"account":       config.AccountLabel(d.Account, snap.OwnName, snap.OwnJID),
 		"account_color": accountColor.Hex,
+
+		// version (T219, ct-2026-12-03-1908): the binary serving this page.
+		// The dashboard reloads itself when it changes, so a window left open
+		// across an update shows the new version instead of the old page.
+		"version": version.Version,
 	})
 }
 

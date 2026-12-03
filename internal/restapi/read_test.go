@@ -23,6 +23,7 @@ import (
 	"piumy-gateway/internal/sessionbackup"
 	"piumy-gateway/internal/state"
 	"piumy-gateway/internal/store"
+	"piumy-gateway/internal/version"
 )
 
 // fakeLIDResolver is a tiny stand-in for whatsmeow.Adapter.ResolvePN — a
@@ -81,6 +82,22 @@ func TestStatusEndpoint(t *testing.T) {
 	}
 	if out.Name != "Cuenta De Prueba" || out.OwnNumber != "55500000044@s.whatsapp.net" || !out.Connected || out.Agents != 1 || out.Sent != 42 || out.Muted {
 		t.Errorf("GET /api/status = %+v, want it to reflect the state snapshot", out)
+	}
+}
+
+// T219: the dashboard reloads itself when this changes, so it must be the
+// running binary's version, never empty.
+func TestStatusEndpointReportsVersion(t *testing.T) {
+	sm := state.NewManager(filepath.Join(t.TempDir(), "status.json"), 8)
+	srv := httptest.NewServer(NewMux(Deps{State: sm}))
+	defer srv.Close()
+
+	var out struct {
+		Version string `json:"version"`
+	}
+	getJSON(t, srv.URL+"/api/status", &out)
+	if out.Version == "" || out.Version != version.Version {
+		t.Errorf("GET /api/status version = %q, want %q", out.Version, version.Version)
 	}
 }
 
