@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download Piumy</title>
-<meta name="description" content="Download Piumy for Windows, macOS and Linux. Free and open-source.">
+<title>Get started with Piumy</title>
+<meta name="description" content="Piumy is a CleverCoder plugin: install CleverCoder and turn Piumy on. Free and open-source.">
 <meta name="theme-color" content="#080c0a">
 <link rel="icon" href="../img/piumy.ico" sizes="any">
 <script>
@@ -47,17 +47,6 @@
   h1{font-size:clamp(1.9rem,5vw,2.4rem);font-weight:650;letter-spacing:-0.03em;line-height:1.3;margin:60px 0 0}
   p{margin:16px 0 0;color:var(--dim)}
 
-  .plat{display:grid;gap:12px;margin:34px 0 0}
-  .card{
-    display:flex;align-items:center;gap:18px;
-    border:1px solid var(--line);border-radius:8px;padding:20px 22px;background:var(--panel);
-  }
-  .card .os{font-family:var(--mono);font-size:18px;font-weight:700;min-width:110px}
-  .card .st{color:var(--dim);font-size:14px;font-family:var(--mono);flex:1}
-  .card.on{display:block;border-color:var(--green)}
-  .card.on .get{margin-top:14px}
-  .card.on .st{margin-left:10px}
-  .card.on .os{color:var(--green)}
   .get{
     display:inline-block;padding:11px 20px;border-radius:5px;font-weight:650;font-size:18px;
     border:1px solid var(--green);background:var(--green);color:#06120b;
@@ -65,19 +54,10 @@
   .get:hover{background:#3fca70;border-color:#3fca70}
   .get.cc{display:inline-flex;align-items:center;gap:11px;padding:13px 24px}
   .get.cc img{flex:none}
-  .get.ghost{background:none;color:var(--green);font-size:16px}
-  .get.ghost:hover{background:rgba(74,222,128,.12)}
-  .card p{font-size:16px;margin-top:10px}
-  .card code{overflow-wrap:anywhere}
   h2{font-size:1.4rem;margin:34px 0 0}
   .note{margin-top:34px;color:var(--dim);max-width:56ch}
   .note strong{color:var(--amber);font-weight:650}
   .meta{font-family:var(--mono);font-size:14px;margin:34px 0 0;padding-bottom:60px}
-  @media (max-width:620px){
-    .card{flex-wrap:wrap;gap:12px}
-    .card .st{flex:1 1 100%}
-    .card.on .st{display:block;margin-left:0}
-  }
 </style>
 </head>
 <body>
@@ -88,7 +68,7 @@
     <button class="langsw" id="langsw" type="button"><span class="en">ES</span><span class="es">EN</span></button>
   </div>
 
-  <h1><span class="en">Downloads</span><span class="es">Descargas</span></h1>
+  <h1><span class="en">Get started</span><span class="es">Cómo empezar</span></h1>
   <h2>
     <a class="get cc" href="https://clevercoder.app">
       <img src="../img/clevercoder.png" alt="" width="26" height="26">
@@ -115,51 +95,6 @@
     <span class="es"><strong>Antes de instalar.</strong> Piumy llega a WhatsApp por una vía no oficial. WhatsApp puede bloquear la cuenta que vincules. Piumy se autorregula para reducir el riesgo, pero nadie puede garantizarlo.</span>
   </p>
 
-  <h2 id="piumy"><span class="en">Manual install (without CleverCoder)</span><span class="es">Instalación manual (sin CleverCoder)</span></h2>
-  <div class="plat">
-    <div class="card on">
-      <span class="os">Windows</span>
-      <span class="st"><span class="en">Latest stable release</span><span class="es">Última versión estable</span><span id="version"></span></span>
-      <div><a class="get ghost" href="https://github.com/clevercat64/Piumy/releases/latest/download/Piumy-Setup.exe">
-        <span class="en">Download for Windows (.exe, x64)</span><span class="es">Descargar para Windows (.exe, x64)</span>
-      </a></div>
-      <p><a href="https://github.com/clevercat64/Piumy/releases/latest">
-        <span class="en">See all downloads</span><span class="es">Ver todas las descargas</span>
-      </a></p>
-      <p>
-        <span class="en">On Windows, Piumy updates automatically when automatic updates are enabled.</span>
-        <span class="es">En Windows, Piumy se actualiza solo cuando las actualizaciones automáticas están habilitadas.</span>
-      </p>
-      <p>
-        <span class="en">For a manual download, run <code>Get-FileHash -Algorithm SHA256 .\Piumy-Setup.exe</code> in PowerShell, or <code>shasum -a 256</code> followed by the package name on macOS or Linux. Compare the result with the entry for that file in the same release's <a href="https://github.com/clevercat64/Piumy/releases/latest/download/SHA256SUMS">SHA256SUMS</a>. Piumy uses <a href="https://github.com/clevercat64/Piumy/releases/latest/download/SHA256SUMS.sig">SHA256SUMS.sig</a> to verify the manifest.</span>
-        <span class="es">Para verificar una descarga manual, ejecuta <code>Get-FileHash -Algorithm SHA256 .\Piumy-Setup.exe</code> en PowerShell, o <code>shasum -a 256</code> seguido del nombre del paquete en macOS o Linux. Compara el resultado con la entrada de ese archivo en el <a href="https://github.com/clevercat64/Piumy/releases/latest/download/SHA256SUMS">SHA256SUMS</a> de la misma versión. Piumy usa <a href="https://github.com/clevercat64/Piumy/releases/latest/download/SHA256SUMS.sig">SHA256SUMS.sig</a> para verificar el manifiesto.</span>
-      </p>
-      <p class="note">
-        <span class="en"><strong>Windows SmartScreen.</strong> The installer has no Authenticode signature, so Windows may show a warning. Confirm that the file came from the official release and verify its SHA-256. If it matches and you choose to continue, select <strong>More info</strong>, then <strong>Run anyway</strong> if available.</span>
-        <span class="es"><strong>Windows SmartScreen.</strong> El instalador carece de firma Authenticode, así que Windows puede mostrar un aviso. Confirma que el archivo proviene de la versión oficial y verifica el SHA-256. Si coincide y decides continuar, pulsa <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong> si aparece.</span>
-      </p>
-    </div>
-
-    <div class="card">
-      <span class="os">macOS</span>
-      <div class="st">
-        <span class="en">Intel (<code>-darwin-amd64.tar.gz</code>) or Apple Silicon (<code>-darwin-arm64.tar.gz</code>). Extract the archive and run <code>sh install.sh</code> from the extracted folder.</span>
-        <span class="es">Intel (<code>-darwin-amd64.tar.gz</code>) o Apple Silicon (<code>-darwin-arm64.tar.gz</code>). Extrae el archivo y ejecuta <code>sh install.sh</code> desde la carpeta extraída.</span>
-        <p><a href="https://github.com/clevercat64/Piumy/releases/latest"><span class="en">macOS packages</span><span class="es">Paquetes para macOS</span></a></p>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="os">Linux</span>
-      <div class="st">
-        <span class="en">x86-64 (<code>-linux-amd64.tar.gz</code>), ARM64 (<code>-linux-arm64.tar.gz</code>, Raspberry Pi OS 64-bit) or ARMv7 (<code>-linux-armv7.tar.gz</code>, Raspberry Pi OS 32-bit). Extract the archive and run <code>sh install.sh</code> from the extracted folder.</span>
-        <span class="es">x86-64 (<code>-linux-amd64.tar.gz</code>), ARM64 (<code>-linux-arm64.tar.gz</code>, Raspberry Pi OS de 64 bits) o ARMv7 (<code>-linux-armv7.tar.gz</code>, Raspberry Pi OS de 32 bits). Extrae el archivo y ejecuta <code>sh install.sh</code> desde la carpeta extraída.</span>
-        <p><a href="https://github.com/clevercat64/Piumy/releases/latest"><span class="en">Linux packages</span><span class="es">Paquetes para Linux</span></a></p>
-      </div>
-    </div>
-
-  </div>
-
   <h2>Raspberry Pi</h2>
   <p>
     <span class="en">Dedicated device with an e-paper display · in development</span>
@@ -178,16 +113,6 @@
     document.documentElement.className = 'lang-' + next;
     try { localStorage.setItem('piumy-lang', next); } catch (e) {}
   });
-
-  fetch('https://api.github.com/repos/clevercat64/Piumy/releases/latest')
-    .then(function (response) { return response.ok ? response.json() : null; })
-    .then(function (release) {
-      if (release && typeof release.tag_name === 'string') {
-        var version = release.tag_name.trim().replace(/^v/, '');
-        if (version) document.getElementById('version').textContent = ' · ' + version;
-      }
-    })
-    .catch(function () {});
 })();
 </script>
 </body>
