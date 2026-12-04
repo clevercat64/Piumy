@@ -153,10 +153,14 @@ body {
      tras 600px de scroll la franja superior subía a -577px. */
   overflow: clip;
 }
+/* T220 (ct-2026-12-03-2113): la barra lateral queda quieta mientras el
+   contenido se desplaza; si no entra en la ventana, se desplaza sola. */
 .side {
   display: flex; flex-direction: column; gap: 4px;
   padding: 14px 10px 12px; background: var(--fill);
   border-right: 1px solid var(--border);
+  position: sticky; top: 0; align-self: start;
+  height: 100vh; overflow-y: auto; box-sizing: border-box;
 }
 .main { display: flex; flex-direction: column; min-width: 0; }
 /* T188 (G1-G4, hallazgos de T185): sin WhatsApp vinculado no hay
@@ -172,6 +176,7 @@ body {
 }
 .app:has(#adminpanel.hidden) .side {
   border-right: 0; border-bottom: 1px solid var(--border); padding: 10px 12px;
+  position: static; height: auto; overflow: visible;
 }
 .app:has(#adminpanel.hidden) .brand { padding: 4px 8px; }
 .app:has(#adminpanel.hidden) :is(#heroavatar, #herostatus, .mini-stats) { display: none; }
@@ -595,6 +600,7 @@ body {
   .side {
     border-right: 0; border-bottom: 1px solid var(--border);
     padding: 10px 12px 0; gap: 0;
+    position: static; height: auto; overflow: visible;
   }
   .brand { padding: 2px 2px 10px; }
   .side .tabs {
