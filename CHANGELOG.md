@@ -6,6 +6,15 @@ Se actualiza en cada deploy/build junto con el relanzamiento del gateway.
 
 ---
 
+## 0.13.8 — 2026-12-03
+
+### Fixed
+- **La barra lateral del tablero queda fija al desplazar el contenido**: antes se iba hacia
+  arriba junto con la página. Si la barra no entra entera en la ventana, se desplaza sola;
+  en una ventana angosta sigue arriba, como antes (T220).
+
+---
+
 ## 0.13.7 — 2026-12-03
 
 ### Fixed
